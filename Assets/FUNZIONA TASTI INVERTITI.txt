@@ -1,0 +1,48 @@
+using UnityEngine;
+
+public class CameraFollow : MonoBehaviour
+{
+    public Transform target;            // Il personaggio da seguire
+    public float distance = 5f;         // Distanza dalla capsula
+    public float height = 2f;           // Altezza base della camera
+    public float rotationSpeed = 50f;   // Velocità rotazione orizzontale
+    public float verticalSpeed = 40f;   // Velocità rotazione verticale
+    public float minVerticalAngle = -40f; // Limite basso visuale
+    public float maxVerticalAngle = 60f;  // Limite alto visuale
+
+    private float currentRotationY = 0f; // Rotazione orizzontale
+    private float currentRotationX = 15f; // Rotazione verticale
+
+    void LateUpdate()
+    {
+        if (target == null) return;
+
+        // Input frecce per ruotare la visuale
+        float horizontalInput = 0f;
+        float verticalInput = 0f;
+
+        if (Input.GetKey(KeyCode.LeftArrow))
+            horizontalInput = -1f;
+        else if (Input.GetKey(KeyCode.RightArrow))
+            horizontalInput = 1f;
+
+        if (Input.GetKey(KeyCode.UpArrow))
+            verticalInput = -1f;  // freccia su guarda in alto
+        else if (Input.GetKey(KeyCode.DownArrow))
+            verticalInput = 1f;   // freccia giù guarda in basso
+
+        // Aggiorna rotazioni
+        currentRotationY += horizontalInput * rotationSpeed * Time.deltaTime;
+        currentRotationX += verticalInput * verticalSpeed * Time.deltaTime;
+
+        // Limita l'inclinazione verticale
+        currentRotationX = Mathf.Clamp(currentRotationX, minVerticalAngle, maxVerticalAngle);
+
+        // Calcola la posizione della camera
+        Quaternion rotation = Quaternion.Euler(currentRotationX, currentRotationY, 0);
+        Vector3 offset = rotation * new Vector3(0, 0, -distance);
+
+        transform.position = target.position + offset + Vector3.up * height;
+        transform.LookAt(target.position + Vector3.up * 1.5f);
+    }
+}

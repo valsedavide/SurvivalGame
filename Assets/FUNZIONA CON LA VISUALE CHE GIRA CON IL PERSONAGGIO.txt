@@ -1,0 +1,29 @@
+using UnityEngine;
+
+public class CameraFollow : MonoBehaviour
+{
+    public Transform target;       // Il personaggio da seguire
+    public float distance = 5f;    // Distanza dalla capsula
+    public float height = 2f;      // Altezza della camera
+    public float rotationSpeed = 50f; // Velocità di rotazione con le frecce
+
+    private float currentRotation = 0f;
+
+    void LateUpdate()
+    {
+        if (target == null) return;
+
+        // Rotazione manuale con frecce
+        float horizontalInput = Input.GetAxis("Horizontal");
+
+        // Se premi freccia destra/sinistra, ruota la camera attorno al personaggio
+        currentRotation += horizontalInput * rotationSpeed * Time.deltaTime;
+
+        // Calcola la posizione della camera dietro al personaggio
+        Quaternion rotation = Quaternion.Euler(0, currentRotation, 0);
+        Vector3 offset = rotation * new Vector3(0, height, -distance);
+
+        transform.position = target.position + offset;
+        transform.LookAt(target.position + Vector3.up * 1.5f);
+    }
+}
